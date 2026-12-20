@@ -7,12 +7,12 @@
 export const CONFIG = {
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱 > SDK 설정의 firebaseConfig를 그대로 붙여 넣기
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: '',
+    apiKey: 'AIzaSyCjvXTbWwpFWUQIbEzPm37WLp6jFj56jn4',
+    authDomain: 'safe-map-9d2e9.firebaseapp.com',
+    projectId: 'safe-map-9d2e9',
+    storageBucket: 'safe-map-9d2e9.firebasestorage.app',
+    messagingSenderId: '368814676618',
+    appId: '1:368814676618:web:3fdbc2aa77236c271feb73',
   },
   // Cloudflare Worker 주소 (예: https://safe-map-route.내이름.workers.dev)
   // 비어 있으면 길안내가 "데모 경로"로 동작합니다.
