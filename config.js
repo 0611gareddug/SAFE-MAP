@@ -20,8 +20,8 @@ export const CONFIG = {
   // 위치를 못 받을 때 처음 보여 줄 지도 중심 (서울시청)
   defaultCenter: { lat: 37.5663, lng: 126.9779 },
   // 지도 배경 (OpenStreetMap 데이터 기반)
-  tileUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  tileAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  tileAttribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자',
   safetyReportUrl: 'https://www.safetyreport.go.kr/',
 };
 export const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
