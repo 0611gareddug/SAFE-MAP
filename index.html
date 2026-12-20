@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563EB">
+<meta name="description" content="통학길 위험요소를 함께 제보하고, 위험한 곳을 피해 가는 길안내 앱">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAFE MAP">
+<title>SAFE MAP · 등하교 안전 길찾기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css?v=mxvmw0xv">
+</head>
+<body>
+<div id="app">
+  <!-- 지도 -->
+  <main id="mapwrap">
+    <div id="map" aria-label="위험 지도"></div>
+
+    <div class="map-top">
+      <form id="searchForm" class="search shadow" autocomplete="off">
+        <svg viewBox="0 0 24 24" class="i"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <input id="searchInput" type="search" placeholder="장소, 주소 검색" aria-label="장소 검색" enterkeyhint="search">
+        <button type="button" id="searchClear" class="icon-btn small" hidden aria-label="지우기">✕</button>
+      </form>
+      <div id="searchResults" class="results shadow" hidden></div>
+      <div id="chips" class="chips"></div>
+      <button id="commuteBanner" class="commute-banner shadow" hidden></button>
+    </div>
+
+    <div class="map-side-btns">
+      <button id="btnFull" class="round-btn shadow" aria-label="전체 화면"><svg viewBox="0 0 24 24" class="i"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="btnLocate" class="round-btn shadow" aria-label="내 위치"><svg viewBox="0 0 24 24" class="i blue"><circle cx="12" cy="12" r="3.5" class="fill"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3.5M12 19.5V23M1 12h3.5M19.5 12H23"/></svg></button>
+    </div>
+    <button id="btnReport" class="fab shadow"><span>+</span>제보하기</button>
+    <div id="zoomHint" class="zoom-hint shadow" hidden>지도를 조금 더 확대하면 제보가 보여요</div>
+
+    <!-- 위치 고르기 모드 -->
+    <div id="pickLayer" hidden>
+      <div class="pick-hint shadow">지도를 움직여 <b>위험한 곳</b>에 핀을 맞춰 주세요</div>
+      <div class="pick-pin"><svg viewBox="-16 -42 32 44"><path d="M0 0C-3 -7 -14 -13 -14 -26A14 14 0 1 1 14 -26C14 -13 3 -7 0 0Z" fill="#2563EB" stroke="#fff" stroke-width="2.5"/><circle cx="0" cy="-26" r="5" fill="#fff"/></svg></div>
+      <div class="pick-btns"><button class="btn ghost shadow" id="pickCancel">취소</button><button class="btn primary shadow" id="pickOk">이 위치로 제보</button></div>
+    </div>
+
+    <!-- 길안내 중 화면 -->
+    <div id="navHud" hidden>
+      <div class="turn shadow"><div id="turnIcon"></div><div><div id="turnDist" class="turn-d">–</div><div id="turnText" class="turn-w">경로를 따라 이동하세요</div></div></div>
+      <div id="hazardWarn" class="warn shadow" hidden></div>
+    </div>
+
+    <!-- 제보 상세 카드 -->
+    <section id="detail" class="sheet" hidden aria-live="polite"></section>
+  </main>
+
+  <!-- 옆 패널(PC) / 전체 화면 패널(모바일) -->
+  <aside id="side">
+    <header class="side-head">
+      <div class="brand"><span class="mk"><svg viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.5 4 9.9 4 15.6 12 22 12 22s8-6.4 8-12.1C20 5.5 16.4 2 12 2z" fill="#fff"/><path d="M12 6.2l3.6 1.4v2.7c0 2.5-1.6 4.4-3.6 5.1-2-.7-3.6-2.6-3.6-5.1V7.6z" fill="#2563EB"/></svg></span>SAFE MAP</div>
+      <span id="modeBadge" class="mode-badge" hidden>데모 모드</span>
+    </header>
+
+    <section id="view-list" class="view">
+      <div class="seg2" role="tablist"><button class="on" data-sub="list">제보 목록</button><button data-sub="stats">안전 통계</button></div>
+      <div id="listPane">
+        <div class="list-tools">
+          <select id="sortSel" aria-label="정렬">
+            <option value="near">내 주변 가까운 순</option><option value="new">최신순</option><option value="level">위험도 높은 순</option><option value="seen">공감 많은 순</option>
+          </select>
+          <div id="listChips" class="chips inline"></div>
+        </div>
+        <div id="commuteFilter" class="filter-note" hidden></div>
+        <div id="listBody" class="list"></div>
+      </div>
+      <div id="statsPane" hidden></div>
+    </section>
+
+    <section id="view-nav" class="view">
+      <h2 class="view-title">위험 회피 길안내</h2>
+      <div class="route-inputs">
+        <div class="rin"><span class="dotc start"></span><input id="navFrom" placeholder="출발지 (비우면 내 위치)" autocomplete="off"><button class="icon-btn small" id="navFromMap" title="지도에서 선택" aria-label="지도에서 선택"><svg viewBox="0 0 24 24" class="i"><path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button></div>
+        <div class="rin"><span class="dotc end"></span><input id="navTo" placeholder="도착지 검색" autocomplete="off"><button class="icon-btn small" id="navToMap" title="지도에서 선택" aria-label="지도에서 선택"><svg viewBox="0 0 24 24" class="i"><path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></button></div>
+        <div id="navResults" class="results" hidden></div>
+        <div class="quick" id="navQuick"></div>
+        <button class="btn primary block" id="navFind">안전한 길 찾기</button>
+      </div>
+      <div id="navResult"></div>
+      <div class="opt-row">
+        <label class="switch"><input type="checkbox" id="optVoice" checked><span></span>음성 경고</label>
+        <label class="switch"><input type="checkbox" id="optVib" checked><span></span>진동</label>
+      </div>
+    </section>
+
+    <section id="view-me" class="view"></section>
+    <section id="view-admin" class="view"></section>
+  </aside>
+
+  <nav id="tabbar">
+    <button data-tab="map" class="on"><svg viewBox="0 0 24 24" class="i"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>지도</button>
+    <button data-tab="nav"><svg viewBox="0 0 24 24" class="i"><path d="M12 2l8 20-8-5-8 5z"/></svg>길안내</button>
+    <button data-tab="list"><svg viewBox="0 0 24 24" class="i"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" class="fill"/><circle cx="4" cy="12" r="1" class="fill"/><circle cx="4" cy="18" r="1" class="fill"/></svg>리스트</button>
+    <button data-tab="me"><svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>내 정보</button>
+  </nav>
+</div>
+
+<!-- 제보 작성 -->
+<div id="reportForm" class="overlay" hidden></div>
+<div id="intro" class="overlay" hidden></div>
+<div id="modal" class="modal"></div>
+<div id="toast" class="toast" role="status"></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<noscript>이 앱은 JavaScript가 필요해요.</noscript>
+<script type="importmap">{"imports":{"leaflet":"./vendor/leaflet.js"}}</script>
+<script type="module" src="app.js?v=mxvmw0xv"></script>
+</body>
+</html>

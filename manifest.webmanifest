@@ -1,0 +1,17 @@
+{
+  "name": "SAFE MAP · 등하교 안전 길찾기",
+  "short_name": "SAFE MAP",
+  "description": "통학길 위험요소를 함께 제보하고 위험한 곳을 피해 가는 길안내 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563EB",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
