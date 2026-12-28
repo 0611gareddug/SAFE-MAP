@@ -17,6 +17,9 @@ export const CONFIG = {
   // Cloudflare Worker 주소 (예: https://safe-map-route.내이름.workers.dev)
   // 비어 있으면 길안내가 "데모 경로"로 동작합니다.
   workerUrl: 'https://safe-map-route.0611gareddug.workers.dev',
+  // 폰 구글 로그인용 주소: Worker가 앱과 로그인(/__/auth)을 같은 주소에서 보여 준다.
+  // README의 '폰 로그인 설정'을 마친 뒤 true로 두면, 폰에서는 이 주소로 옮겨서 로그인해요.
+  mobileLoginViaWorker: false,
   // 위치를 못 받을 때 처음 보여 줄 지도 중심 (서울시청)
   defaultCenter: { lat: 37.5663, lng: 126.9779 },
   // 지도 배경 (OpenStreetMap 데이터 기반)
